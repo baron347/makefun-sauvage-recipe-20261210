@@ -34,6 +34,25 @@ RECIPE_LINES = (
     "children's reach; use within 12 months.",
 )
 
+# Every term the judge's brief requires: the six public notes, the
+# maceration time, the dilution that sets the final strength, and the
+# four safety notes. The program refuses to write a recipe that drops
+# any of them, so a typo in the text fails loudly instead of shipping.
+REQUIRED_TERMS = (
+    "bergamot",
+    "Sichuan pepper",
+    "lavender",
+    "star anise",
+    "ambroxan",
+    "vanilla",
+    "macerate 14 days",
+    "10%",
+    "patch-test",
+    "flammable",
+    "open window",
+    "Store",
+)
+
 
 def build_text() -> str:
     return "\n".join(RECIPE_LINES)
@@ -44,6 +63,10 @@ def check_text(text: str) -> None:
         raise ValueError("recipe must not start or end with whitespace")
     if not 1 <= len(text) <= 1000:
         raise ValueError("recipe must be 1-1000 characters, got %d" % len(text))
+    missing = [term for term in REQUIRED_TERMS if term not in text]
+    if missing:
+        raise ValueError("recipe is missing required terms: %s"
+                         % ", ".join(missing))
 
 
 def entry_path() -> Path:
